@@ -1,6 +1,6 @@
 import os
 import warnings
-from typing import Any, Dict, Optional, Type
+from typing import Any, Optional
 
 from lightning_fabric.utilities.cloud_io import get_filesystem
 from pytorch_lightning import LightningModule, Trainer
@@ -54,11 +54,11 @@ class WandbSaveConfigCallback(SaveConfigCallback):
             for _logger in trainer.loggers:
                 if isinstance(_logger, Logger):
                     config = {}
-                    if "optimizer" in self.config:
+                    if "optimizer" in self.config and self.config["optimizer"] is not None and self.config["optimizer"] != {}:
                         config["optimizer"] = {
                             k.replace("init_args.", ""): v for k, v in dict(self.config["optimizer"]).items()
                         }
-                    if "lr_scheduler" in self.config:
+                    if "lr_scheduler" in self.config and self.config["lr_scheduler"] is not None and self.config["lr_scheduler"] != {}:
                         config["lr_scheduler"] = {
                             k.replace("init_args.", ""): v for k, v in dict(self.config["lr_scheduler"]).items()
                         }
@@ -71,8 +71,8 @@ class WandbSaveConfigCallback(SaveConfigCallback):
 class CustomLightningCLI(LightningCLI):
     def __init__(
         self,
-        save_config_callback: Optional[Type[SaveConfigCallback]] = WandbSaveConfigCallback,
-        parser_kwargs: Optional[Dict[str, Any]] = None,
+        save_config_callback: Optional[type[SaveConfigCallback]] = WandbSaveConfigCallback,
+        parser_kwargs: Optional[dict[str, Any]] = None,
         **kwargs: Any,
     ) -> None:
         new_parser_kwargs = {
@@ -121,7 +121,7 @@ class CustomLightningCLI(LightningCLI):
             tested_ckpt_path = None
         self.config_init[self.config_init["subcommand"]]["ckpt_path"] = tested_ckpt_path
 
-    def _prepare_subcommand_kwargs(self, subcommand: str) -> Dict[str, Any]:
+    def _prepare_subcommand_kwargs(self, subcommand: str) -> dict[str, Any]:
         """Prepares the keyword arguments to pass to the subcommand to run."""
         fn_kwargs = {
             k: v
